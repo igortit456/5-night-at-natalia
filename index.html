@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Five Nights at School — Ночи в Школе</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ===================== ГЛАВНОЕ МЕНЮ ===================== -->
+<div id="main-menu" class="screen active">
+  <div class="menu-bg-noise"></div>
+  <div class="menu-flicker"></div>
+  <div class="menu-scanlines"></div>
+
+  <div class="menu-logo">
+    <div class="logo-subtitle">ПЯТЬ НОЧЕЙ В</div>
+    <div class="logo-title">ШКОЛЕ</div>
+    <div class="logo-sub2">— УЧИТЕЛЯ НИКОГДА НЕ СПЯТ —</div>
+  </div>
+
+  <nav class="menu-nav">
+    <button class="menu-btn" id="btn-newgame" onclick="startNewGame()">
+      <span class="btn-static"></span>НОВАЯ ИГРА
+    </button>
+    <button class="menu-btn" id="btn-continue" onclick="continueGame()">
+      <span class="btn-static"></span>ПРОДОЛЖИТЬ
+    </button>
+    <button class="menu-btn" id="btn-custom" onclick="showCustomNight()">
+      <span class="btn-static"></span>СВОЯ НОЧЬ
+    </button>
+    <button class="menu-btn" id="btn-quit" onclick="quitGame()">
+      <span class="btn-static"></span>ВЫЙТИ
+    </button>
+  </nav>
+
+  <div class="menu-footer">
+    <span>Сохранено: Ночь <span id="saved-night">1</span></span>
+    <span>★ Страшная версия ★</span>
+  </div>
+
+  <!-- Тени персонажей в меню -->
+  <div class="menu-shadow shadow-left"></div>
+  <div class="menu-shadow shadow-right"></div>
+</div>
+
+<!-- ===================== ЭКРАН ВЫБОРА СВОЕЙ НОЧИ ===================== -->
+<div id="custom-night-screen" class="screen">
+  <div class="menu-scanlines"></div>
+  <h2 class="custom-title">— СВОЯ НОЧЬ —</h2>
+  <p class="custom-desc">Установите уровень агрессии (0–20)</p>
+  <div class="custom-sliders">
+    <div class="slider-row">
+      <label>НАТАЛИЯ <span class="role">(аналог Freddy)</span></label>
+      <input type="range" min="0" max="20" value="0" id="sl-natalia">
+      <span id="sl-natalia-val">0</span>
+    </div>
+    <div class="slider-row">
+      <label>АЛЕКСЕЙ <span class="role">(аналог Bonnie)</span></label>
+      <input type="range" min="0" max="20" value="0" id="sl-aleksey">
+      <span id="sl-aleksey-val">0</span>
+    </div>
+    <div class="slider-row">
+      <label>МАРИЯ <span class="role">(аналог Chica)</span></label>
+      <input type="range" min="0" max="20" value="0" id="sl-maria">
+      <span id="sl-maria-val">0</span>
+    </div>
+    <div class="slider-row">
+      <label>ЭРИНА <span class="role">(аналог Foxy)</span></label>
+      <input type="range" min="0" max="20" value="0" id="sl-erina">
+      <span id="sl-erina-val">0</span>
+    </div>
+  </div>
+  <div class="custom-buttons">
+    <button class="menu-btn" onclick="startCustomNight()">НАЧАТЬ</button>
+    <button class="menu-btn secondary" onclick="showMainMenu()">НАЗАД</button>
+  </div>
+</div>
+
+<!-- ===================== ЭКРАН НОЧИ (вступление) ===================== -->
+<div id="night-intro" class="screen">
+  <div class="menu-scanlines"></div>
+  <div class="night-intro-content">
+    <div class="night-number-display" id="night-number-display">НОЧЬ 1</div>
+    <div class="night-quote" id="night-quote"></div>
+  </div>
+</div>
+
+<!-- ===================== ОСНОВНОЙ ИГРОВОЙ ЭКРАН ===================== -->
+<div id="game-screen" class="screen">
+  <!-- VHS оверлей -->
+  <div class="vhs-overlay"></div>
+  <div class="scanlines-game"></div>
+  <div class="noise-overlay" id="noise-overlay"></div>
+
+  <!-- ОФИС -->
+  <div id="office" class="office-view">
+    <div class="office-bg" id="office-bg">
+
+      <!-- Стены и потолок офиса -->
+      <div class="office-room">
+
+        <!-- Левая сторона -->
+        <div class="office-left">
+          <div class="door-frame left-door-frame">
+            <div class="door left-door" id="left-door">
+              <div class="door-panel"></div>
+              <div class="door-panel"></div>
+              <div class="door-warning">⚠</div>
+            </div>
+            <div class="door-light-btn left-light-btn" id="left-light-btn" 
+                 onmousedown="toggleLight('left', true)" onmouseup="toggleLight('left', false)" ontouchstart="toggleLight('left', true)" ontouchend="toggleLight('left', false)">
+              <div class="btn-icon">💡</div>
+              <div class="btn-label">СВЕТ</div>
+            </div>
+            <div class="door-close-btn left-close-btn" id="left-close-btn" onclick="toggleDoor('left')">
+              <div class="btn-icon">🚪</div>
+              <div class="btn-label">ДВЕРЬ</div>
+            </div>
+            <!-- Подсветка при включённом свете -->
+            <div class="hall-light left-hall-light" id="left-hall-light"></div>
+            <!-- Персонаж у двери -->
+            <div class="door-character" id="left-door-char"></div>
+          </div>
+        </div>
+
+        <!-- Центр офиса -->
+        <div class="office-center">
+          <div class="desk-area">
+            <div class="monitor-desk">
+              <div class="fan-icon">🌀</div>
+              <div class="desk-items">
+                <div class="desk-cup">☕</div>
+                <div class="desk-papers">📋</div>
+              </div>
+            </div>
+            <!-- Плакаты на стенах -->
+            <div class="wall-poster left-poster">ПРАВИЛА<br>ШКОЛЫ</div>
+            <div class="wall-poster right-poster">УЧЁБА =<br>УСПЕХ</div>
+            <!-- Потолочный вентилятор -->
+            <div class="ceiling-fan" id="ceiling-fan">
+              <div class="fan-blade b1"></div>
+              <div class="fan-blade b2"></div>
+              <div class="fan-blade b3"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Правая сторона -->
+        <div class="office-right">
+          <div class="door-frame right-door-frame">
+            <div class="door right-door" id="right-door">
+              <div class="door-panel"></div>
+              <div class="door-panel"></div>
+              <div class="door-warning">⚠</div>
+            </div>
+            <div class="door-light-btn right-light-btn" id="right-light-btn"
+                 onmousedown="toggleLight('right', true)" onmouseup="toggleLight('right', false)" ontouchstart="toggleLight('right', true)" ontouchend="toggleLight('right', false)">
+              <div class="btn-icon">💡</div>
+              <div class="btn-label">СВЕТ</div>
+            </div>
+            <div class="door-close-btn right-close-btn" id="right-close-btn" onclick="toggleDoor('right')">
+              <div class="btn-icon">🚪</div>
+              <div class="btn-label">ДВЕРЬ</div>
+            </div>
+            <div class="hall-light right-hall-light" id="right-hall-light"></div>
+            <div class="door-character" id="right-door-char"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Глаза в темноте (Наталия) -->
+      <div class="dark-eyes" id="dark-eyes"></div>
+    </div>
+
+    <!-- HUD -->
+    <div class="hud">
+      <!-- Время и ночь -->
+      <div class="hud-time">
+        <div class="time-display" id="time-display">12 AM</div>
+        <div class="night-display" id="night-display">НОЧЬ 1</div>
+      </div>
+
+      <!-- Энергия -->
+      <div class="hud-energy">
+        <div class="energy-label">ЭНЕРГИЯ</div>
+        <div class="energy-bar-outer">
+          <div class="energy-bar-inner" id="energy-bar"></div>
+        </div>
+        <div class="energy-percent" id="energy-percent">100%</div>
+        <div class="energy-usage" id="energy-usage">Использование: 1x</div>
+      </div>
+
+      <!-- Кнопка камер -->
+      <div class="camera-btn-area">
+        <button class="camera-toggle-btn" id="camera-toggle-btn" onclick="toggleCameras()">
+          <div class="cam-icon">📹</div>
+          <div class="cam-label">КАМЕРЫ</div>
+          <div class="cam-shortcut">[C]</div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== ЭКРАН КАМЕР ===================== -->
+  <div id="camera-view" class="camera-view hidden">
+    <div class="cam-noise"></div>
+    <div class="cam-scanlines"></div>
+    <div class="cam-vhs-date">REC ● 12:00  CAM 1A</div>
+
+    <!-- Основной экран камеры -->
+    <div class="cam-main-screen" id="cam-main-screen">
+      <div class="cam-feed" id="cam-feed">
+        <!-- Контент камеры отрисовывается через JS -->
+        <div class="cam-static-overlay" id="cam-static"></div>
+        <div class="cam-content" id="cam-content"></div>
+        <div class="cam-label-overlay" id="cam-label-overlay"></div>
+      </div>
+    </div>
+
+    <!-- Карта камер -->
+    <div class="cam-map">
+      <div class="cam-map-title">— КАРТА ШКОЛЫ —</div>
+      <div class="cam-map-layout">
+        <!-- Камеры на карте -->
+        <div class="cam-spot" id="cam-btn-1A" onclick="selectCamera('1A')" title="Сцена">1A<br><small>Сцена</small></div>
+        <div class="cam-spot" id="cam-btn-1B" onclick="selectCamera('1B')" title="Столовая">1B<br><small>Столов.</small></div>
+        <div class="cam-spot" id="cam-btn-1C" onclick="selectCamera('1C')" title="Зал">1C<br><small>Зал</small></div>
+        <div class="cam-spot" id="cam-btn-2A" onclick="selectCamera('2A')" title="Коридор Запад">2A<br><small>Кор.З.</small></div>
+        <div class="cam-spot" id="cam-btn-2B" onclick="selectCamera('2B')" title="Коридор Восток">2B<br><small>Кор.В.</small></div>
+        <div class="cam-spot" id="cam-btn-3" onclick="selectCamera('3')" title="Кладовая">3<br><small>Кладов.</small></div>
+        <div class="cam-spot cam-foxy" id="cam-btn-4A" onclick="selectCamera('4A')" title="Кабинет биологии">4A<br><small>Биол.</small></div>
+        <div class="cam-spot" id="cam-btn-4B" onclick="selectCamera('4B')" title="Кухня">4B<br><small>Кухня</small></div>
+        <div class="cam-spot" id="cam-btn-5" onclick="selectCamera('5')" title="Backstage">5<br><small>Бэкстейдж</small></div>
+        <div class="cam-spot" id="cam-btn-6" onclick="selectCamera('6')" title="Туалет">6<br><small>Туалет</small></div>
+        <div class="cam-spot" id="cam-btn-7" onclick="selectCamera('7')" title="Вентиляция">7<br><small>Вент.</small></div>
+      </div>
+    </div>
+
+    <!-- Кнопка закрыть камеры -->
+    <button class="close-cam-btn" onclick="toggleCameras()">▼ ЗАКРЫТЬ КАМЕРЫ</button>
+  </div>
+</div>
+
+<!-- ===================== СКРИМЕР ===================== -->
+<div id="jumpscare-screen" class="screen jumpscare-screen">
+  <div class="jumpscare-container" id="jumpscare-container">
+    <div class="jumpscare-char" id="jumpscare-char"></div>
+    <div class="jumpscare-flash"></div>
+    <div class="jumpscare-noise"></div>
+  </div>
+</div>
+
+<!-- ===================== GAME OVER ===================== -->
+<div id="gameover-screen" class="screen">
+  <div class="menu-scanlines"></div>
+  <div class="go-content">
+    <div class="go-static"></div>
+    <h1 class="go-title">ИГРА ОКОНЧЕНА</h1>
+    <p class="go-killer" id="go-killer"></p>
+    <p class="go-msg">Вы не пережили ночь...</p>
+    <div class="go-buttons">
+      <button class="menu-btn" onclick="retryNight()">ПОПРОБОВАТЬ СНОВА</button>
+      <button class="menu-btn secondary" onclick="showMainMenu()">ГЛАВНОЕ МЕНЮ</button>
+    </div>
+    <div class="go-tape">📼 ПЯТЬ НОЧЕЙ В ШКОЛЕ</div>
+  </div>
+</div>
+
+<!-- ===================== ПОБЕДА ===================== -->
+<div id="win-screen" class="screen">
+  <div class="menu-scanlines"></div>
+  <div class="win-content">
+    <div class="win-title">6:00 AM</div>
+    <div class="win-subtitle">ВЫ ПЕРЕЖИЛИ НОЧЬ!</div>
+    <div class="win-night" id="win-night">НОЧЬ 1 ПРОЙДЕНА</div>
+    <div class="win-stars" id="win-stars">★</div>
+    <button class="menu-btn" id="win-next-btn" onclick="nextNight()">СЛЕДУЮЩАЯ НОЧЬ</button>
+    <button class="menu-btn secondary" onclick="showMainMenu()">МЕНЮ</button>
+  </div>
+</div>
+
+<!-- ===================== ФИНАЛЬНАЯ ПОБЕДА ===================== -->
+<div id="final-win-screen" class="screen">
+  <div class="menu-scanlines"></div>
+  <div class="win-content">
+    <div class="win-title">ПОЗДРАВЛЯЕМ!</div>
+    <div class="win-subtitle">ВЫ ПРОШЛИ ВСЕ 5 НОЧЕЙ</div>
+    <div class="win-night">Школа закрыта. Учителя спят.</div>
+    <div class="win-stars">★ ★ ★ ★ ★</div>
+    <button class="menu-btn" onclick="showMainMenu()">ГЛАВНОЕ МЕНЮ</button>
+  </div>
+</div>
+
+<!-- Глобальный оверлей для затемнения (энергия закончилась) -->
+<div id="power-out-overlay" class="power-out hidden">
+  <div class="power-out-text">ПИТАНИЕ ОТКЛЮЧЕНО</div>
+  <div class="power-flicker-fx"></div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

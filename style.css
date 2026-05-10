@@ -1,0 +1,1160 @@
+/* ============================================================
+   FIVE NIGHTS AT SCHOOL — ГЛАВНЫЕ СТИЛИ
+   Тёмная атмосфера, хоррор, VHS эффекты
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Special+Elite&family=Creepster&family=Share+Tech+Mono&display=swap');
+
+/* ---- ПЕРЕМЕННЫЕ ---- */
+:root {
+  --bg-dark: #0a0804;
+  --bg-deep: #050402;
+  --red-horror: #8b0000;
+  --red-bright: #cc0000;
+  --amber: #c8840a;
+  --amber-dim: #7a5106;
+  --green-cam: #00ff41;
+  --green-dim: #005a17;
+  --white-flicker: #e8e0cc;
+  --panel-bg: rgba(5, 5, 3, 0.92);
+  --door-color: #1a1208;
+  --floor-color: #0d0b08;
+  --wall-color: #12100c;
+  --font-horror: 'Creepster', cursive;
+  --font-mono: 'Share Tech Mono', monospace;
+  --font-type: 'Special Elite', cursive;
+}
+
+/* ---- СБРОС ---- */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  background: #000;
+  cursor: crosshair;
+}
+
+/* ============================================================
+   ЭКРАНЫ (SCREENS)
+   ============================================================ */
+.screen {
+  position: fixed;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-dark);
+  z-index: 10;
+}
+.screen.active { display: flex; }
+.screen.hidden { display: none !important; }
+
+/* ---- Сканлайны (общие) ---- */
+.menu-scanlines, .scanlines-game, .cam-scanlines {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0,0,0,0.18) 2px,
+    rgba(0,0,0,0.18) 4px
+  );
+  pointer-events: none;
+  z-index: 100;
+}
+
+/* ============================================================
+   ГЛАВНОЕ МЕНЮ
+   ============================================================ */
+#main-menu {
+  background:
+    radial-gradient(ellipse at 50% 30%, rgba(139,0,0,0.12) 0%, transparent 60%),
+    radial-gradient(ellipse at 20% 80%, rgba(20,15,5,0.8) 0%, transparent 50%),
+    #0a0804;
+  overflow: hidden;
+}
+
+/* Фоновый шум меню */
+.menu-bg-noise {
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+/* Мигание меню */
+.menu-flicker {
+  position: absolute;
+  inset: 0;
+  background: rgba(200, 132, 10, 0.03);
+  animation: menuFlicker 4s infinite;
+  pointer-events: none;
+  z-index: 1;
+}
+@keyframes menuFlicker {
+  0%,96%,100% { opacity: 0; }
+  97% { opacity: 1; }
+  98% { opacity: 0; }
+  99% { opacity: 0.7; }
+}
+
+/* ЛОГОТИП */
+.menu-logo {
+  text-align: center;
+  margin-bottom: 48px;
+  position: relative;
+  z-index: 2;
+  animation: logoBreath 3s ease-in-out infinite;
+}
+@keyframes logoBreath {
+  0%,100% { filter: brightness(1) drop-shadow(0 0 10px rgba(200,132,10,0.4)); }
+  50% { filter: brightness(1.1) drop-shadow(0 0 25px rgba(200,132,10,0.7)); }
+}
+.logo-subtitle {
+  font-family: var(--font-mono);
+  color: #8b7355;
+  font-size: 0.85rem;
+  letter-spacing: 0.4em;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+}
+.logo-title {
+  font-family: var(--font-horror);
+  color: var(--amber);
+  font-size: clamp(3rem, 8vw, 6rem);
+  letter-spacing: 0.1em;
+  text-shadow:
+    0 0 20px rgba(200,132,10,0.8),
+    0 0 60px rgba(200,132,10,0.3),
+    2px 2px 0 rgba(0,0,0,0.8);
+  line-height: 1;
+  position: relative;
+}
+.logo-title::before {
+  content: attr(data-text);
+  position: absolute;
+  left: 2px; top: 2px;
+  color: var(--red-horror);
+  opacity: 0.4;
+  filter: blur(1px);
+}
+.logo-sub2 {
+  font-family: var(--font-type);
+  color: #5a4a2a;
+  font-size: 0.75rem;
+  letter-spacing: 0.3em;
+  margin-top: 10px;
+  text-transform: uppercase;
+}
+
+/* НАВИГАЦИЯ МЕНЮ */
+.menu-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  position: relative;
+  z-index: 2;
+  min-width: 280px;
+}
+
+.menu-btn {
+  position: relative;
+  background: rgba(10, 8, 4, 0.9);
+  border: 1px solid #3a2a10;
+  color: var(--amber);
+  font-family: var(--font-type);
+  font-size: 1.1rem;
+  letter-spacing: 0.2em;
+  padding: 14px 40px;
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: all 0.15s;
+  overflow: hidden;
+  text-align: left;
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+}
+.menu-btn:hover {
+  background: rgba(200, 132, 10, 0.12);
+  border-color: var(--amber);
+  color: #ffd080;
+  text-shadow: 0 0 12px rgba(200,132,10,0.8);
+  transform: translateX(4px);
+}
+.menu-btn:active { transform: translateX(2px) scale(0.99); }
+.menu-btn.secondary {
+  color: #5a4a2a;
+  border-color: #2a1e08;
+  font-size: 0.9rem;
+}
+.menu-btn.secondary:hover { color: var(--amber); border-color: #5a4020; }
+
+/* Статический эффект на кнопке */
+.btn-static {
+  position: absolute;
+  left: 0; top: 0; width: 3px; height: 100%;
+  background: var(--amber);
+  opacity: 0;
+  transition: opacity 0.1s;
+}
+.menu-btn:hover .btn-static { opacity: 1; animation: btnStatic 0.1s infinite; }
+@keyframes btnStatic {
+  0%,100% { height: 100%; top: 0; }
+  50% { height: 60%; top: 20%; }
+}
+
+/* Тени персонажей */
+.menu-shadow {
+  position: absolute;
+  bottom: 0;
+  width: 180px;
+  height: 300px;
+  background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+  pointer-events: none;
+  opacity: 0.4;
+  animation: shadowBreath 4s ease-in-out infinite;
+}
+.shadow-left { left: 5%; }
+.shadow-right { right: 5%; }
+@keyframes shadowBreath {
+  0%,100% { opacity: 0.2; transform: scaleY(0.95); }
+  50% { opacity: 0.5; transform: scaleY(1); }
+}
+
+/* Футер меню */
+.menu-footer {
+  position: absolute;
+  bottom: 16px;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 24px;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: #3a2a10;
+  z-index: 2;
+}
+
+/* ============================================================
+   СВОЯ НОЧЬ
+   ============================================================ */
+#custom-night-screen { background: var(--bg-dark); }
+.custom-title {
+  font-family: var(--font-horror);
+  color: var(--amber);
+  font-size: 2rem;
+  letter-spacing: 0.3em;
+  margin-bottom: 12px;
+  text-shadow: 0 0 20px rgba(200,132,10,0.5);
+}
+.custom-desc {
+  font-family: var(--font-mono);
+  color: #5a4020;
+  font-size: 0.8rem;
+  margin-bottom: 32px;
+}
+.custom-sliders { display: flex; flex-direction: column; gap: 18px; min-width: 400px; }
+.slider-row {
+  display: flex; align-items: center; gap: 12px;
+  font-family: var(--font-mono); color: var(--amber); font-size: 0.85rem;
+}
+.slider-row label { min-width: 160px; }
+.slider-row .role { color: #5a4020; font-size: 0.7rem; }
+.slider-row input[type=range] {
+  flex: 1;
+  accent-color: var(--amber);
+  cursor: pointer;
+}
+.slider-row span { min-width: 28px; text-align: right; color: #ffd080; font-weight: bold; }
+.custom-buttons { display: flex; gap: 16px; margin-top: 32px; }
+
+/* ============================================================
+   ВСТУПЛЕНИЕ НОЧИ
+   ============================================================ */
+#night-intro { background: #000; }
+.night-intro-content { text-align: center; }
+.night-number-display {
+  font-family: var(--font-horror);
+  color: var(--amber);
+  font-size: clamp(3rem, 10vw, 7rem);
+  text-shadow: 0 0 40px rgba(200,132,10,0.8);
+  animation: nightAppear 0.5s ease-out;
+}
+@keyframes nightAppear {
+  from { opacity: 0; transform: scale(1.3); filter: blur(10px); }
+  to   { opacity: 1; transform: scale(1); filter: blur(0); }
+}
+.night-quote {
+  font-family: var(--font-type);
+  color: #5a4020;
+  font-size: 0.9rem;
+  margin-top: 20px;
+  max-width: 400px;
+  margin-inline: auto;
+  line-height: 1.6;
+}
+
+/* ============================================================
+   ИГРОВОЙ ЭКРАН
+   ============================================================ */
+#game-screen {
+  background: #000;
+  display: none;
+  flex-direction: column;
+  position: fixed;
+  inset: 0;
+}
+#game-screen.active { display: flex; }
+
+/* VHS оверлей */
+.vhs-overlay {
+  position: fixed;
+  inset: 0;
+  background:
+    repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0,255,0,0.01) 3px, rgba(0,255,0,0.01) 4px);
+  pointer-events: none;
+  z-index: 200;
+  mix-blend-mode: screen;
+}
+
+/* Шум */
+.noise-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 201;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 300 300' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: noiseAnim 0.08s steps(1) infinite;
+}
+@keyframes noiseAnim {
+  0%   { transform: translate(0,0); }
+  10%  { transform: translate(-2px,1px); }
+  20%  { transform: translate(2px,-1px); }
+  30%  { transform: translate(-1px,2px); }
+  40%  { transform: translate(1px,-2px); }
+  50%  { transform: translate(0,0); }
+  60%  { transform: translate(2px,2px); }
+  70%  { transform: translate(-2px,-2px); }
+  80%  { transform: translate(1px,0); }
+  90%  { transform: translate(-1px,1px); }
+  100% { transform: translate(0,0); }
+}
+
+/* ============================================================
+   ОФИС
+   ============================================================ */
+.office-view {
+  position: relative;
+  width: 100%; height: 100%;
+  display: flex;
+  align-items: stretch;
+}
+
+.office-bg {
+  flex: 1;
+  display: flex;
+  align-items: stretch;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(200,132,10,0.05) 0%, transparent 50%),
+    linear-gradient(180deg, #0d0b08 0%, #080604 60%, #050402 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+.office-room {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+/* Боковые стены с дверями */
+.office-left, .office-right {
+  width: 22%;
+  height: 100%;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.office-center {
+  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+/* ---- ДВЕРНАЯ РАМА ---- */
+.door-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    linear-gradient(90deg, #0a0804 0%, #12100c 50%, #0a0804 100%);
+  border-right: 2px solid #1a1208;
+}
+.right-door-frame { border-right: none; border-left: 2px solid #1a1208; }
+
+/* ---- ДВЕРЬ ---- */
+.door {
+  position: absolute;
+  width: 70%;
+  height: 80%;
+  background: linear-gradient(180deg, #1a1208 0%, #0f0d08 100%);
+  border: 2px solid #2a2010;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  align-items: center;
+  transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  transform-origin: left center;
+  overflow: hidden;
+  box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+}
+.left-door { transform-origin: left center; }
+.right-door { transform-origin: right center; }
+.door.closed {
+  /* Дверь закрыта — перекрывает проём */
+  box-shadow: inset 0 0 20px rgba(0,0,0,0.8), 0 0 15px rgba(0,0,0,1);
+}
+/* Визуально закрываем: левая дверь сдвигается влево полностью */
+.left-door.closed { transform: translateX(-105%) !important; }
+.right-door.closed { transform: translateX(105%) !important; }
+
+/* Панели двери (декор) */
+.door-panel {
+  width: 80%;
+  height: 38%;
+  border: 1px solid #2a2010;
+  background: linear-gradient(180deg, #141008 0%, #0d0b06 100%);
+  box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+}
+
+.door-warning {
+  position: absolute;
+  top: 8px;
+  font-size: 1.2rem;
+  color: rgba(200,132,10,0.3);
+  animation: warningBlink 2s infinite;
+}
+@keyframes warningBlink {
+  0%,100% { opacity: 0.3; } 50% { opacity: 0.8; }
+}
+
+/* ---- КНОПКИ ДВЕРИ/СВЕТА ---- */
+.door-light-btn, .door-close-btn {
+  position: absolute;
+  right: 8px;
+  width: 44px;
+  background: rgba(5,5,3,0.9);
+  border: 1px solid #2a2010;
+  color: var(--amber);
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  text-align: center;
+  padding: 6px 4px;
+  cursor: pointer;
+  transition: all 0.1s;
+  user-select: none;
+  border-radius: 3px;
+}
+.right-door-frame .door-light-btn,
+.right-door-frame .door-close-btn { right: auto; left: 8px; }
+
+.door-light-btn { bottom: 40%; }
+.door-close-btn { bottom: calc(40% + 56px); }
+
+.door-light-btn:hover, .door-close-btn:hover {
+  background: rgba(200,132,10,0.15);
+  border-color: var(--amber);
+  box-shadow: 0 0 8px rgba(200,132,10,0.3);
+}
+.door-light-btn.active {
+  background: rgba(200,132,10,0.25);
+  border-color: var(--amber);
+  box-shadow: 0 0 12px rgba(200,132,10,0.5);
+  color: #ffd080;
+}
+.door-close-btn.door-active {
+  background: rgba(139,0,0,0.3);
+  border-color: var(--red-bright);
+  color: #ff4444;
+  box-shadow: 0 0 12px rgba(139,0,0,0.5);
+}
+
+.btn-icon { font-size: 1.1rem; }
+.btn-label { font-size: 0.5rem; margin-top: 2px; letter-spacing: 0.05em; }
+
+/* Подсветка коридора */
+.hall-light {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: radial-gradient(ellipse at 50% 50%, rgba(200,180,100,0.2) 0%, transparent 70%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.1s;
+}
+.hall-light.on { opacity: 1; }
+
+/* Персонаж у двери */
+.door-character {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 120px;
+  height: 220px;
+  display: none;
+  z-index: 5;
+  filter: brightness(0.4) drop-shadow(0 0 15px rgba(200,132,10,0.3));
+  font-size: 6rem;
+  align-items: flex-end;
+  justify-content: center;
+  text-align: center;
+}
+.door-character.visible { display: flex; }
+
+/* ============================================================
+   ЦЕНТР ОФИСА
+   ============================================================ */
+.desk-area {
+  width: 100%;
+  height: 200px;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 20px;
+}
+
+.monitor-desk {
+  width: 300px;
+  height: 60px;
+  background: linear-gradient(180deg, #1a1208 0%, #0d0b06 100%);
+  border: 1px solid #2a2010;
+  border-radius: 4px 4px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  box-shadow: 0 -5px 20px rgba(0,0,0,0.8);
+  position: relative;
+}
+
+.fan-icon { font-size: 1.5rem; animation: fanSpin 1s linear infinite; }
+@keyframes fanSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+.desk-items { display: flex; gap: 8px; font-size: 1rem; }
+
+/* Плакаты */
+.wall-poster {
+  position: absolute;
+  top: 20%;
+  font-family: var(--font-type);
+  color: #2a2010;
+  font-size: 0.55rem;
+  text-align: center;
+  border: 1px solid #1a1208;
+  padding: 6px;
+  line-height: 1.4;
+  background: rgba(15,12,8,0.5);
+  letter-spacing: 0.05em;
+}
+.left-poster { left: 10%; }
+.right-poster { right: 10%; }
+
+/* Вентилятор потолочный */
+.ceiling-fan {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 80px;
+  height: 80px;
+}
+.fan-blade {
+  position: absolute;
+  width: 30px;
+  height: 8px;
+  background: rgba(30,25,15,0.8);
+  border-radius: 4px;
+  top: 50%;
+  left: 50%;
+  transform-origin: left center;
+}
+.fan-blade.b1 { transform: translateY(-50%) rotate(0deg); }
+.fan-blade.b2 { transform: translateY(-50%) rotate(120deg); }
+.fan-blade.b3 { transform: translateY(-50%) rotate(240deg); }
+.ceiling-fan { animation: ceilingFanSpin 0.8s linear infinite; }
+@keyframes ceilingFanSpin { from { transform: translateX(-50%) rotate(0deg); } to { transform: translateX(-50%) rotate(360deg); } }
+
+/* Глаза в темноте */
+.dark-eyes {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  display: none;
+  z-index: 4;
+}
+.dark-eyes.visible {
+  display: block;
+  background: radial-gradient(
+    ellipse 30px 12px at 45% 40%,
+    rgba(200,180,50,0.9) 0%,
+    rgba(200,180,50,0.2) 50%,
+    transparent 100%
+  ),
+  radial-gradient(
+    ellipse 30px 12px at 55% 40%,
+    rgba(200,180,50,0.9) 0%,
+    rgba(200,180,50,0.2) 50%,
+    transparent 100%
+  );
+  animation: eyesBlink 3s infinite;
+}
+@keyframes eyesBlink {
+  0%,92%,96%,100% { opacity: 0.9; }
+  93%,95% { opacity: 0; }
+}
+
+/* ============================================================
+   HUD
+   ============================================================ */
+.hud {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 12px 16px;
+  pointer-events: none;
+  z-index: 150;
+}
+
+/* Время */
+.hud-time {
+  pointer-events: none;
+}
+.time-display {
+  font-family: var(--font-horror);
+  color: var(--amber);
+  font-size: 2.2rem;
+  text-shadow: 0 0 15px rgba(200,132,10,0.6);
+  line-height: 1;
+}
+.night-display {
+  font-family: var(--font-mono);
+  color: #5a4020;
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+}
+
+/* Энергия */
+.hud-energy {
+  text-align: right;
+  pointer-events: none;
+}
+.energy-label {
+  font-family: var(--font-mono);
+  color: #5a4020;
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  margin-bottom: 4px;
+}
+.energy-bar-outer {
+  width: 160px;
+  height: 8px;
+  background: rgba(10,8,4,0.9);
+  border: 1px solid #2a2010;
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 3px;
+}
+.energy-bar-inner {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, var(--red-horror), var(--amber));
+  transition: width 0.5s, background 0.5s;
+  border-radius: 4px;
+}
+.energy-bar-inner.low {
+  background: linear-gradient(90deg, #4a0000, var(--red-horror));
+  animation: energyPulse 0.5s infinite;
+}
+@keyframes energyPulse { 0%,100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+.energy-percent {
+  font-family: var(--font-mono);
+  color: var(--amber);
+  font-size: 0.75rem;
+  text-align: right;
+}
+.energy-usage {
+  font-family: var(--font-mono);
+  color: #5a4020;
+  font-size: 0.6rem;
+  text-align: right;
+}
+
+/* Кнопка камер */
+.camera-btn-area {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: all;
+  z-index: 150;
+}
+.camera-toggle-btn {
+  background: rgba(5,5,3,0.95);
+  border: 2px solid var(--amber-dim);
+  color: var(--amber);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  padding: 10px 24px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  transition: all 0.15s;
+  letter-spacing: 0.15em;
+  clip-path: polygon(8px 0%, calc(100% - 8px) 0%, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0% calc(100% - 8px), 0% 8px);
+}
+.camera-toggle-btn:hover {
+  border-color: var(--amber);
+  box-shadow: 0 0 20px rgba(200,132,10,0.4);
+  background: rgba(200,132,10,0.1);
+}
+.cam-icon { font-size: 1.2rem; }
+.cam-label { font-size: 0.65rem; letter-spacing: 0.2em; }
+.cam-shortcut { font-size: 0.5rem; color: #3a2a10; }
+
+/* ============================================================
+   ЭКРАН КАМЕР
+   ============================================================ */
+.camera-view {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+}
+.camera-view.hidden { display: none; }
+
+/* VHS дата */
+.cam-vhs-date {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  font-family: var(--font-mono);
+  color: var(--green-cam);
+  font-size: 0.65rem;
+  z-index: 10;
+  text-shadow: 0 0 8px rgba(0,255,65,0.5);
+  animation: recBlink 1s infinite;
+}
+@keyframes recBlink {
+  0%,49%,100% { opacity: 1; }
+  50%,99% { opacity: 0.4; }
+}
+
+/* Главный экран камеры */
+.cam-main-screen {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  border: 2px solid #0f1a0f;
+}
+
+.cam-feed {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  background: #000;
+  overflow: hidden;
+}
+
+/* Контент камеры */
+.cam-content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 5rem;
+  color: rgba(0,200,50,0.15);
+  font-family: var(--font-mono);
+  transition: opacity 0.3s;
+}
+
+/* Статические помехи */
+.cam-static-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  opacity: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 300' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.6' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  mix-blend-mode: screen;
+  animation: staticAnim 0.05s steps(1) infinite;
+}
+.cam-static-overlay.active { opacity: 0.15; }
+@keyframes staticAnim {
+  0%  { transform: translate(0,0) scaleX(1); }
+  25% { transform: translate(-3px,1px) scaleX(1.01); }
+  50% { transform: translate(2px,-2px) scaleX(0.99); }
+  75% { transform: translate(-1px,2px) scaleX(1.005); }
+  100%{ transform: translate(1px,-1px) scaleX(1); }
+}
+
+/* Шум камер */
+.cam-noise {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent 0px,
+    transparent 3px,
+    rgba(0,255,0,0.02) 3px,
+    rgba(0,255,0,0.02) 4px
+  );
+  pointer-events: none;
+  z-index: 6;
+  animation: camNoise 0.12s steps(1) infinite;
+}
+@keyframes camNoise {
+  0%  { transform: translateY(0); }
+  100%{ transform: translateY(-4px); }
+}
+
+.cam-label-overlay {
+  position: absolute;
+  bottom: 16px;
+  left: 16px;
+  font-family: var(--font-mono);
+  color: var(--green-cam);
+  font-size: 0.75rem;
+  z-index: 10;
+  text-shadow: 0 0 8px rgba(0,255,65,0.5);
+}
+
+/* ---- КАРТА КАМЕР ---- */
+.cam-map {
+  height: 160px;
+  background: rgba(0,8,0,0.95);
+  border-top: 1px solid #0a1a0a;
+  padding: 10px 16px;
+  overflow: hidden;
+}
+.cam-map-title {
+  font-family: var(--font-mono);
+  color: #005a17;
+  font-size: 0.6rem;
+  letter-spacing: 0.3em;
+  margin-bottom: 8px;
+  text-align: center;
+}
+.cam-map-layout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+}
+.cam-spot {
+  background: rgba(0,20,0,0.8);
+  border: 1px solid #0a2a0a;
+  color: var(--green-dim);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  padding: 6px 8px;
+  cursor: pointer;
+  text-align: center;
+  line-height: 1.2;
+  transition: all 0.1s;
+  min-width: 52px;
+  border-radius: 2px;
+}
+.cam-spot:hover {
+  background: rgba(0,60,0,0.8);
+  border-color: var(--green-dim);
+  color: var(--green-cam);
+  box-shadow: 0 0 8px rgba(0,255,65,0.2);
+}
+.cam-spot.active {
+  background: rgba(0,80,0,0.9);
+  border-color: var(--green-cam);
+  color: var(--green-cam);
+  box-shadow: 0 0 12px rgba(0,255,65,0.4);
+}
+.cam-spot.has-character {
+  border-color: rgba(255,100,0,0.6);
+  color: rgba(255,150,0,0.8);
+  animation: charAlert 0.5s infinite;
+}
+@keyframes charAlert { 0%,100% { opacity: 1; } 50% { opacity: 0.5; } }
+.cam-foxy { border-color: rgba(200,50,0,0.4); }
+
+.close-cam-btn {
+  position: absolute;
+  bottom: 168px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0,10,0,0.95);
+  border: 1px solid #0a2a0a;
+  color: var(--green-dim);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  padding: 6px 20px;
+  cursor: pointer;
+  letter-spacing: 0.15em;
+  transition: all 0.15s;
+  z-index: 15;
+}
+.close-cam-btn:hover {
+  color: var(--green-cam);
+  border-color: var(--green-cam);
+}
+
+/* ============================================================
+   СКРИМЕР
+   ============================================================ */
+.jumpscare-screen {
+  background: #000;
+  z-index: 500;
+}
+.jumpscare-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.jumpscare-char {
+  font-size: 25vw;
+  animation: jumpscareAnim 0.1s steps(1) infinite;
+  filter: drop-shadow(0 0 30px rgba(255,0,0,0.8)) brightness(1.5);
+  position: relative;
+  z-index: 2;
+}
+@keyframes jumpscareAnim {
+  0%  { transform: scale(1) rotate(0deg); }
+  25% { transform: scale(1.05) rotate(-2deg); }
+  50% { transform: scale(0.97) rotate(2deg); }
+  75% { transform: scale(1.03) rotate(-1deg); }
+  100%{ transform: scale(1) rotate(0deg); }
+}
+.jumpscare-flash {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  animation: jumpscareFlash 0.15s ease-out forwards;
+  z-index: 1;
+}
+@keyframes jumpscareFlash {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+.jumpscare-noise {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg, rgba(255,0,0,0.1), rgba(0,0,0,0.3) 2px, transparent 2px, transparent 4px
+  );
+  animation: noiseAnim 0.03s steps(1) infinite;
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* ============================================================
+   GAME OVER
+   ============================================================ */
+#gameover-screen {
+  background: radial-gradient(ellipse at 50% 40%, rgba(80,0,0,0.3) 0%, #000 70%);
+}
+.go-content { text-align: center; position: relative; z-index: 2; }
+.go-static {
+  position: absolute;
+  inset: -100px;
+  background: repeating-linear-gradient(0deg, rgba(255,0,0,0.03), transparent 2px, transparent 4px);
+  pointer-events: none;
+  z-index: 1;
+}
+.go-title {
+  font-family: var(--font-horror);
+  color: var(--red-bright);
+  font-size: clamp(2.5rem, 8vw, 5rem);
+  text-shadow: 0 0 40px rgba(200,0,0,0.8), 0 0 80px rgba(200,0,0,0.3);
+  animation: titleFlicker 2s infinite;
+  position: relative;
+  z-index: 2;
+}
+@keyframes titleFlicker {
+  0%,90%,92%,94%,100% { opacity: 1; }
+  91%,93% { opacity: 0.3; }
+}
+.go-killer {
+  font-family: var(--font-type);
+  color: #8b0000;
+  font-size: 1.1rem;
+  margin: 12px 0;
+  text-shadow: 0 0 10px rgba(139,0,0,0.5);
+  position: relative; z-index: 2;
+}
+.go-msg {
+  font-family: var(--font-mono);
+  color: #3a1010;
+  font-size: 0.8rem;
+  margin-bottom: 32px;
+  letter-spacing: 0.1em;
+  position: relative; z-index: 2;
+}
+.go-buttons { display: flex; flex-direction: column; gap: 10px; align-items: center; position: relative; z-index: 2; }
+.go-tape {
+  position: absolute;
+  bottom: 20px;
+  font-family: var(--font-mono);
+  color: #1a0a0a;
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+}
+
+/* ============================================================
+   ПОБЕДА
+   ============================================================ */
+#win-screen {
+  background: radial-gradient(ellipse at 50% 40%, rgba(10,60,10,0.3) 0%, #000 70%);
+}
+#final-win-screen { background: radial-gradient(ellipse at 50% 40%, rgba(10,60,10,0.4) 0%, #000 70%); }
+
+.win-content { text-align: center; position: relative; z-index: 2; }
+.win-title {
+  font-family: var(--font-horror);
+  color: var(--amber);
+  font-size: clamp(3rem, 10vw, 7rem);
+  text-shadow: 0 0 30px rgba(200,132,10,0.7);
+  animation: winPulse 2s ease-in-out infinite;
+}
+@keyframes winPulse { 0%,100% { text-shadow: 0 0 30px rgba(200,132,10,0.7); } 50% { text-shadow: 0 0 60px rgba(200,132,10,1); } }
+.win-subtitle {
+  font-family: var(--font-type);
+  color: #8b7020;
+  font-size: 1.1rem;
+  letter-spacing: 0.2em;
+  margin: 12px 0;
+}
+.win-night {
+  font-family: var(--font-mono);
+  color: #5a4020;
+  font-size: 0.85rem;
+  letter-spacing: 0.15em;
+  margin-bottom: 16px;
+}
+.win-stars {
+  font-size: 2rem;
+  color: var(--amber);
+  margin-bottom: 24px;
+  text-shadow: 0 0 10px rgba(200,132,10,0.6);
+}
+
+/* ============================================================
+   POWER OUT
+   ============================================================ */
+.power-out {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.97);
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+.power-out.hidden { display: none; }
+.power-out-text {
+  font-family: var(--font-mono);
+  color: #2a1a00;
+  font-size: 1.5rem;
+  letter-spacing: 0.3em;
+  animation: powerTextBlink 3s infinite;
+}
+@keyframes powerTextBlink {
+  0%,50%,100% { opacity: 0.5; }
+  25%,75% { opacity: 1; }
+}
+.power-flicker-fx {
+  position: absolute;
+  inset: 0;
+  background: rgba(200,132,10,0.05);
+  animation: powerFlicker 0.3s steps(1) infinite;
+  pointer-events: none;
+}
+@keyframes powerFlicker {
+  0%,60%,100% { opacity: 0; }
+  30% { opacity: 1; }
+}
+
+/* ============================================================
+   ПЕРСОНАЖИ НА КАМЕРАХ (ASCII/EMOJI стиль)
+   ============================================================ */
+.cam-character {
+  position: absolute;
+  font-size: 4rem;
+  color: rgba(0,200,50,0.3);
+  filter: blur(0.5px) brightness(0.6);
+  animation: camCharFloat 4s ease-in-out infinite;
+  user-select: none;
+}
+@keyframes camCharFloat {
+  0%,100% { transform: translateY(0) scale(1); }
+  50%     { transform: translateY(-5px) scale(1.02); }
+}
+
+/* ============================================================
+   МОБИЛЬНАЯ АДАПТАЦИЯ
+   ============================================================ */
+@media (max-width: 600px) {
+  .cam-map-layout { gap: 4px; }
+  .cam-spot { min-width: 42px; font-size: 0.5rem; }
+  .menu-btn { padding: 12px 24px; font-size: 0.9rem; }
+  .logo-title { font-size: 2.5rem; }
+  .custom-sliders { min-width: 90vw; }
+  .slider-row { flex-direction: column; align-items: flex-start; gap: 4px; }
+}
+
+/* ============================================================
+   УТИЛИТЫ
+   ============================================================ */
+.hidden { display: none !important; }
+
+/* Мерцание офиса */
+@keyframes officeFlicker {
+  0%,95%,100% { filter: brightness(1); }
+  96% { filter: brightness(0.7); }
+  97% { filter: brightness(1.1); }
+  98% { filter: brightness(0.5); }
+  99% { filter: brightness(1); }
+}
+.office-bg.flicker { animation: officeFlicker 0.15s ease-out; }
+
+/* Красная вспышка при скримере */
+.red-flash {
+  position: fixed;
+  inset: 0;
+  background: rgba(200,0,0,0.8);
+  z-index: 450;
+  pointer-events: none;
+  animation: redFlash 0.2s ease-out forwards;
+}
+@keyframes redFlash { from { opacity: 1; } to { opacity: 0; } }
